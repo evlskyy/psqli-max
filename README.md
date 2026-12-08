@@ -1,5 +1,11 @@
-# psqli-max
-**Powerfull Automatic Sql injection Tools Pack • Cobra Edition**
+<p align="center">
+  <img src="Screenshots/cobraspas1XSS.png" alt="Cobra icon" width="240">
+  <h1 align="center">sqli-max⁵</h1>
+</p>
+
+<p align="center"><strong>Powerfull Automatic Sql injection Tools Pack • Cobra Edition</strong></p>
+
+<p align="center"><em>Folder/script: <code>psqli-max</code></em></p>
 
 Terminal UI psqli-max memakai ikon cobra dari spas1XSS (`assets/cobra.svg`, game-icons.net by delapouite, CC-BY 3.0) serta tema hijau/cyan khas spas1XSS. Proyek ini adalah nama baru dari `psqli-pro`.
 
