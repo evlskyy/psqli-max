@@ -116,6 +116,28 @@ Output lengkap: `preview.txt`.
 <li> mudahh edit input output di bagian atas script
 <li> Dan masih banyak lagi
 
+### Patch psqli-max 5 — Auto Dump + Session Support
+Patch baru 08 Des 2026 untuk memperbaiki alur dump otomatis dan koneksi ke target yang butuh login.
+
+**Fitur baru / perubahan:**
+- **Auto dump otomatis:** setelah `order by` ketemu, psqli-max otomatis mengambil `database()`, `user()`, daftar tabel, kolom tabel `users`, dan data `user` + `password` (hash) tanpa prompt manual.
+- **Output otomatis:** hasil disimpan di `output/<host>/autodump.txt` dan `output/<host>/dump-users.txt` (folder `output/` sudah gitignore).
+- **Support cookie/session:** set `PSQLI_COOKIE` supaya tool bisa mengirim cookie login.
+- **Perbaikan multi-parameter:** URL seperti `?id=1&Submit=Submit` otomatis memindahkan parameter target (`id`) ke akhir, jadi payload nempel di `id` bukan di `Submit`.
+- **Fallback aman:** kalau auto dump gagal, tool tetap kembali ke alur `info()` lama.
+- **Auto return menu:** setelah auto dump sukses, tool langsung kembali ke menu tanpa prompt `mau paksa inject` lagi.
+
+**Cara pakai:**
+```bash
+export PSQLI_COOKIE="PHPSESSID=...; security=low"
+./psqli.sh
+# pilih 1 (singgle site injection), lalu masukkan:
+# http://localhost:8081/vulnerabilities/sqli/?id=1&Submit=Submit
+```
+Tool akan otomatis menyesuaikan URL dan menjalankan dump. Kalau tidak ada cookie, tool tetap jalan tapi target yang butuh login akan dianggap tidak vuln.
+
+**Catatan:** `dump-users.txt` berisi password hash target — simpan lokal dan jangan di-commit. Tool ini hanya untuk sistem milik sendiri / berizin tertulis.
+
 ### Instalasi
 ```bash
 $ pkg install bash curl git
@@ -132,6 +154,8 @@ $ printf '\n' | bash psqli.sh
 
 ### File penting
 - `psqli.sh` — script utama.
+- `output/<host>/autodump.txt` — hasil auto dump (gitignore).
+- `output/<host>/dump-users.txt` — data users/hash (gitignore, sensitif).
 - `.sites`, `.key`, `union.txt`, `admin_panel.txt` — konfigurasi/wordlist.
 - `assets/cobra.svg` — icon cobra asli.
 - `preview.txt` — contoh tampilan terminal.

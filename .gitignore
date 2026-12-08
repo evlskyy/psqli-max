@@ -19,3 +19,9 @@ Dork~*
 # cookie / secret lokal
 *.cookie
 cookies.txt
+
+# laporan lokal sensitif (jangan di-commit)
+reports/dvwa-index.html
+.case1
+.db
+.table
