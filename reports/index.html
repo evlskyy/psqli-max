@@ -35,7 +35,12 @@
   .high{background:rgba(210,153,34,.14); color:#f0c46a; border:1px solid #6b4a12}
   .ok{background:rgba(63,185,80,.14); color:#a5e0a8; border:1px solid #2c5a33}
   .info{background:rgba(88,214,255,.12); color:#9fe8ff; border:1px solid #24566b}
-  pre{background:#070b0f; border:1px solid var(--line); border-radius:12px; padding:14px 16px; overflow:auto; margin:12px 0; color:#c9d6e2; font-size:13px; line-height:1.45}
+  .testtable{font-size:12px}
+  .testtable th,.testtable td{padding:8px 9px; word-break:break-word}
+  .testtable tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  .pass{color:#a5e0a8; font-weight:700}
+  .fail{color:#ffb3ae; font-weight:700}
+  pre{background:#070b0f; border:1px solid var(--line); border-radius:12px; padding:14px 16px; overflow:auto; margin:12px 0; color:#c9d6e2; font-size:12.5px; line-height:1.45}
   .ok{color:var(--green); font-weight:700}
   .warn{color:var(--yellow); font-weight:700}
   footer{margin-top:40px; border-top:1px solid var(--line); padding-top:16px; color:var(--muted); font-size:12.5px}
@@ -111,6 +116,141 @@ Surname:  dvwa
     <li>Menyimpan hasil ke <code>output/&lt;host&gt;/autodump.txt</code> dan <code>output/&lt;host&gt;/dump-users.txt</code>.</li>
   </ul>
   <p>Tool juga mendukung <code>PSQLI_COOKIE</code> untuk target yang butuh login, dan memperbaiki URL multi-parameter sehingga payload nempel di parameter <code>id</code>, bukan <code>Submit</code>.</p>
+
+  <h2>Hasil Uji Patch Tools — DVWA (11 Kasus)</h2>
+
+  <div class="verdict">
+    <strong>KESIMPULAN: PATCH AUTO-DUMP BERHASIL untuk skenario DVWA dengan cookie lengkap dan parameter target didukung.</strong>
+    <p>Scope: single-site SQLi GET, psqli-max commit <code>3cbae2a</code>, DVWA v1.10 <code>localhost:8081</code>, security=low. Cookie lengkap <code>PHPSESSID=...; security=low</code> (nilai asli tidak ditampilkan). 4 kasus PASS end-to-end, 2 GAGAL karena tanpa session, 2 GAGAL karena URL tidak punya <code>Submit=Submit</code>, 2 GAGAL karena posisi parameter tidak didukung, 1 GAGAL UX (baris <code>export</code> ditulis di prompt site). Skenario valid yang berhasil: target di depan dengan <code>Submit=Submit</code>, atau target terakhir dengan parameter pertama <code>Submit</code>.</p>
+  </div>
+
+  <h3>Matriks Uji</h3>
+  <table class="testtable">
+    <thead><tr><th style="width:4%">No</th><th style="width:19%">Kasus</th><th style="width:24%">Input URL</th><th style="width:11%">Cookie</th><th style="width:13%">Status</th><th>Hasil / catatan</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Valid + multi-param</td><td><code>?id=1&amp;Submit=Submit</code></td><td>full</td><td><span class="ok">PASS</span></td><td>Reorder <code>?Submit=Submit&amp;id=1</code>; <code>vuln sqli found</code>; order by 2; autodump DB/user, tabel, kolom, data users; file 440/197 bytes; balik menu.</td></tr>
+      <tr><td>2</td><td>Tanpa cookie</td><td><code>?id=1&amp;Submit=Submit</code></td><td>none</td><td><span class="fail">GAGAL (ekspektasi)</span></td><td><code>not vuln / NOT FOUND</code> + hint <code>cek PSQLI_COOKIE/login/security</code>; prompt <code>mau paksa</code>.</td></tr>
+      <tr><td>3</td><td>PHPSESSID saja</td><td><code>?id=1&amp;Submit=Submit</code></td><td>PHPSESSID only</td><td><span class="fail">GAGAL (ekspektasi)</span></td><td>Sama: <code>not vuln</code> + hint. Menunjukkan <code>security=low</code> wajib.</td></tr>
+      <tr><td>4</td><td>Target terakhir, pertama Submit</td><td><code>?Submit=Submit&amp;id=1</code></td><td>full</td><td><span class="ok">PASS</span></td><td>Tidak perlu reorder (first=Submit); append ke <code>id</code>; autodump sukses.</td></tr>
+      <tr><td>5</td><td>Valid + extra param</td><td><code>?id=1&amp;foo=bar&amp;Submit=Submit</code></td><td>full</td><td><span class="ok">PASS</span></td><td>Reorder <code>?foo=bar&amp;Submit=Submit&amp;id=1</code>; autodump sukses.</td></tr>
+      <tr><td>6</td><td>Satu param tanpa Submit</td><td><code>?id=1</code></td><td>full</td><td><span class="fail">GAGAL (URL)</span></td><td>DVWA tidak memproses query tanpa <code>Submit=Submit</code>; <code>not vuln</code>. Bukan bug patch.</td></tr>
+      <tr><td>7</td><td>Target terakhir, pertama non-Submit</td><td><code>?foo=bar&amp;Submit=Submit&amp;id=1</code></td><td>full</td><td><span class="fail">GAGAL (batasan)</span></td><td>Reorder memindahkan <code>foo</code> ke akhir: <code>?Submit=Submit&amp;id=1&amp;foo=bar</code>; append nempel di <code>foo</code>, bukan <code>id</code>.</td></tr>
+      <tr><td>8</td><td>Target di tengah</td><td><code>?foo=bar&amp;id=1&amp;Submit=Submit</code></td><td>full</td><td><span class="fail">GAGAL (batasan)</span></td><td>Reorder memindahkan <code>foo</code> ke akhir: <code>?id=1&amp;Submit=Submit&amp;foo=bar</code>; <code>id</code> jadi tengah, append nempel di <code>foo</code>.</td></tr>
+      <tr><td>9</td><td>Target depan, tanpa Submit</td><td><code>?id=1&amp;foo=bar</code></td><td>full</td><td><span class="fail">GAGAL (URL)</span></td><td>Reorder benar ke <code>?foo=bar&amp;id=1</code>, tapi DVWA tetap tidak memproses tanpa <code>Submit=Submit</code>.</td></tr>
+      <tr><td>10</td><td>Baris export di prompt site</td><td><code>export PSQLI_COOKIE=***</code></td><td>none</td><td><span class="fail">GAGAL (UX)</span></td><td>Tool membacanya sebagai URL target; muncul hint, bukan deteksi perintah shell. Butuh guard/usage hint.</td></tr>
+      <tr><td>11</td><td>Final valid check</td><td><code>?id=1&amp;Submit=Submit</code></td><td>full</td><td><span class="ok">PASS</span></td><td>Ulangi skenario case 1; <code>autodump selesai</code>, file 440/197 bytes, balik menu.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Detail Kasus Sukses</h3>
+  <h4>1. Valid cookie + multi-param (case 1)</h4>
+  <pre>
+[21:05:18] double parameter found
+[21:05:18] injecting parameter Submit=Submit
+[*] Starting inject http://localhost:8081/vulnerabilities/sqli/?id=1&Submit=Submit
+[*] parameter target digeser ke akhir: http://localhost:8081/vulnerabilities/sqli/?Submit=Submit&id=1
+[21:05:18] localhost:8081 conection checking
+[21:05:18] mencoba cek vuln dengan koma vuln sqli found
+[21:05:20] order by yg di dapat 2 colom
+[*] autodump: database/user
+Database: dvwa | User: app@localhost
+[*] autodump: tabel
+Tabel: guestbook,users
+[*] autodump: kolom tabel users
+Kolom users: user_id,first_name,last_name,user,password,avatar,last_login,failed_login
+[*] autodump: data users
+[+] autodump selesai. Hasil: output/localhost:8081/autodump.txt
+[?] yg mana ??
+  </pre>
+  <p>Verdict: <span class="ok">PASS</span>. Auto dump mengembalikan DB/user, tabel, kolom, dan data users; file <code>autodump.txt</code> 440 bytes, <code>dump-users.txt</code> 197 bytes; tool langsung kembali ke menu tanpa prompt <code>mau paksa</code>.</p>
+
+  <h4>2. Target terakhir dengan pertama Submit (case 4)</h4>
+  <p>URL <code>?Submit=Submit&amp;id=1</code>. Tool tidak memindahkan parameter (first=Submit), append ke <code>id</code>. Hasil: <code>vuln sqli found</code>, order by 2, autodump selesai. <span class="ok">PASS</span>.</p>
+
+  <h4>3. Valid + extra param (case 5)</h4>
+  <p>URL <code>?id=1&amp;foo=bar&amp;Submit=Submit</code>. Tool memindahkan <code>id</code> ke akhir: <code>?foo=bar&amp;Submit=Submit&amp;id=1</code>. Hasil: autodump sukses. <span class="ok">PASS</span>.</p>
+
+  <h4>4. Final valid check (case 11)</h4>
+  <p>Ulangi case 1 setelah semua kasus lain; hasil sama: autodump selesai, file 440/197 bytes, balik menu. <span class="ok">PASS</span>.</p>
+
+  <h3>Detail Kasus Gagal / Batasan</h3>
+  <h4>Tanpa cookie / PHPSESSID saja (case 2-3)</h4>
+  <pre>
+[21:05:23] mencoba cek vuln dengan koma [*] cek PSQLI_COOKIE='***' + login DVWA + security level low
+not vuln
+[CRITICAL] NOT FOUND gagal mencari error page
+[*] mau paksa inject ?? y/n
+  </pre>
+  <p>Verdict: <span class="fail">GAGAL</span> — ekspektasi tanpa session. Tool menolak dengan hint yang jelas. PHPSESSID saja juga gagal, jadi cookie <code>security=low</code> wajib.</p>
+
+  <h4>Target terakhir dengan pertama non-Submit (case 7)</h4>
+  <pre>
+[*] parameter target digeser ke akhir: ...?Submit=Submit&id=1&foo=bar
+[21:07:37] mencoba cek vuln dengan koma
+not vuln
+[CRITICAL] NOT FOUND gagal mencari error page
+  </pre>
+  <p>Verdict: <span class="fail">GAGAL</span> — batasan reorder. Tool memindahkan parameter pertama <code>foo</code> ke akhir, bukan target <code>id</code>. Payload nempel di <code>foo</code>.</p>
+
+  <h4>Target di tengah (case 8)</h4>
+  <pre>
+[*] parameter target digeser ke akhir: ...?id=1&Submit=Submit&foo=bar
+not vuln
+[CRITICAL] NOT FOUND gagal mencari error page
+  </pre>
+  <p>Verdict: <span class="fail">GAGAL</span> — <code>id</code> jadi parameter tengah; append nempel di <code>foo</code>.</p>
+
+  <h4>URL tanpa Submit (case 6, 9)</h4>
+  <pre>
+[*] Starting inject ...?id=1
+not vuln
+[CRITICAL] NOT FOUND gagal mencari error page
+  </pre>
+  <p>Verdict: <span class="fail">GAGAL</span> — DVWA membutuhkan <code>Submit=Submit</code> untuk memproses form. Ini format URL, bukan patch.</p>
+
+  <h4>Baris export di prompt site (case 10)</h4>
+  <pre>
+[*] Starting inject export PSQLI_COOKIE="***"
+export PSQLI_COOKIE="***" conection checking
+not vuln
+[CRITICAL] NOT FOUND gagal mencari error page
+  </pre>
+  <p>Verdict: <span class="fail">GAGAL (UX)</span> — tool tidak mendeteksi baris shell; harus di-setting sebelum <code>./psqli.sh</code>, bukan di prompt site. Rekomendasi: guard/usage hint.</p>
+
+  <h3>Batasan Multi-Parameter</h3>
+  <table class="testtable">
+    <thead><tr><th>Posisi target</th><th>Contoh URL</th><th>Hasil</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>Depan + Submit</td><td><code>?id=1&amp;Submit=Submit</code></td><td><span class="ok">PASS</span></td><td>Reorder pindah <code>id</code> ke akhir; append nempel di <code>id</code>.</td></tr>
+      <tr><td>Depan + extra + Submit</td><td><code>?id=1&amp;foo=bar&amp;Submit=Submit</code></td><td><span class="ok">PASS</span></td><td>Sama; <code>id</code> pindah ke akhir.</td></tr>
+      <tr><td>Terakhir, pertama Submit</td><td><code>?Submit=Submit&amp;id=1</code></td><td><span class="ok">PASS</span></td><td>First=Submit, tool tidak reorder; append nempel di <code>id</code>.</td></tr>
+      <tr><td>Terakhir, pertama non-Submit + Submit</td><td><code>?foo=bar&amp;Submit=Submit&amp;id=1</code></td><td><span class="fail">GAGAL</span></td><td>Reorder pindah <code>foo</code> ke akhir; append nempel di <code>foo</code>.</td></tr>
+      <tr><td>Tengah</td><td><code>?foo=bar&amp;id=1&amp;Submit=Submit</code></td><td><span class="fail">GAGAL</span></td><td><code>id</code> jadi tengah; append nempel di <code>foo</code>.</td></tr>
+      <tr><td>Depan, tanpa Submit</td><td><code>?id=1&amp;foo=bar</code></td><td><span class="fail">GAGAL</span></td><td>Reorder benar, tapi DVWA butuh <code>Submit=Submit</code>.</td></tr>
+      <tr><td>Tunggal</td><td><code>?id=1</code></td><td><span class="fail">GAGAL</span></td><td>DVWA butuh <code>Submit=Submit</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Sanitasi &amp; Git</h3>
+  <ul>
+    <li>Laporan ini (<code>reports/index.html</code>) sengaja <strong>tidak di-commit dan tidak di-push</strong>.</li>
+    <li>Screenshot HTML boleh di-push; index.html tetap lokal. Screenshot hanya berisi laporan ini, tanpa cookie/hash/username data users.</li>
+    <li><code>output/</code> dan <code>reports/dvwa-index.html</code> sengaja <code>gitignore</code>. File <code>autodump.txt</code>/<code>dump-users.txt</code> tidak ikut commit.</li>
+    <li>Tidak ada nilai cookie, password hash, atau daftar username data users di laporan ini.</li>
+    <li>Scope uji: jalur single-site SQLi GET + fitur patch (autodump, cookie, multi-param, auto return, hint). Belum semua menu 1-18 diuji; itu bukan pernyataan tools lain gagal.</li>
+  </ul>
+
+  <h3>Rekomendasi</h3>
+  <ol>
+    <li>Gunakan URL dengan target di depan dan <code>Submit=Submit</code>: <code>?id=1&amp;Submit=Submit</code>.</li>
+    <li>Kalau target di belakang, pastikan parameter pertama <code>Submit</code>: <code>?Submit=Submit&amp;id=1</code>.</li>
+    <li>Hindari target di tengah / setelah parameter non-Submit; tool pindah parameter pertama ke akhir.</li>
+    <li>Tambah guard di prompt site: tolak input yang diawali <code>export PSQLI_COOKIE=</code> atau <code>PSQLI_COOKIE=</code>, tampilkan usage hint.</li>
+    <li>Tambah mode <code>--check</code> untuk validasi cookie/security sebelum scan.</li>
+    <li>Generalisasi autodump agar bisa memilih tabel/kolom; sekarang hardcoded <code>users</code>.</li>
+    <li>Autodump GET-only; untuk POST, patch return 1 dan fallback ke <code>info()</code> (belum jadi sukses autodump).</li>
+    <li>Fallback ke <code>info()</code> belum terpicu di DVWA karena tabel <code>users</code> ada; kode ada, tapi uji end-to-end fallback belum dilakukan.</li>
+  </ol>
 
   <h2>Reproduksi (local lab)</h2>
   <pre>
