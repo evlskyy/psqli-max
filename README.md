@@ -1,7 +1,8 @@
 <p align="center">
-  <img src="Screenshots/cobraspas1XSS.png" alt="Cobra icon" width="240">
-  <h1 align="center">sqli-max⁵</h1>
+  <img src="Screenshots/cobraspas1XSS.png" alt="psqli-max⁵" width="100%">
 </p>
+
+<h1 align="center">psqli-max⁵</h1>
 
 <p align="center"><strong>Powerfull Automatic Sql injection Tools Pack • Cobra Edition</strong></p>
 
