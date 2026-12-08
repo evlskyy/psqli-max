@@ -44,7 +44,7 @@ Terminal UI psqli-max memakai ikon cobra dari spas1XSS (`assets/cobra.svg`, game
 [@]. Wellcome PSQLI-MAX
 [+] PSQLI-MAX MENU
 [+] PSQLI-MAX FINAL MOD NEW
-[1]. singgle site injection
+[1]. single site injection
 [2]. Mass Xploit sql-injection
 [3]. aUTO DorKiNg + AutO Xploit
 [4]. SQLi Base64 injection
@@ -68,7 +68,7 @@ press Enter for exit
 Output lengkap: `preview.txt`.
 
 ## Fitur
-<li> singgle site injection
+<li> single site injection
 <li> Mass Xploit sql-injection
 <li> aUTO DorKiNg + AutO Xploit
 <li> SQLi Base64 injection
@@ -131,7 +131,7 @@ Patch baru 08 Des 2026 untuk memperbaiki alur dump otomatis dan koneksi ke targe
 ```bash
 export PSQLI_COOKIE="PHPSESSID=...; security=low"
 ./psqli.sh
-# pilih 1 (singgle site injection), lalu masukkan:
+# pilih 1 (single site injection), lalu masukkan:
 # http://localhost:8081/vulnerabilities/sqli/?id=1&Submit=Submit
 ```
 Tool akan otomatis menyesuaikan URL dan menjalankan dump. Kalau tidak ada cookie, tool tetap jalan tapi target yang butuh login akan dianggap tidak vuln.
