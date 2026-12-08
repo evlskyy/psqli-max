@@ -48,7 +48,7 @@ U="\033[0;35m"
 time_out="30" #time out loading default 30 detik
 corect="y" #auto corect
 #output ressult
-injected_site="injected.txt" #Result history site yg injected dri pertama kali psqli di gunakan
+injected_site="injected.txt" #Result history site yg injected dri pertama kali psqli-max di gunakan
 result_vuln="vuln-sqli.txt" #Result vuln sqli site dari dorking  5 search engine
 admin_site="admin-site.txt" #site yang berisikan admin user pass
 email_site="empass-site.txt" #site yg berisikan email pass
@@ -754,12 +754,12 @@ ${G}█▲▲▲▲▲
 ${G}█████████
 ${G}__██____██___
 
-   ${N}|${B}\033[7m PSQLI bypass SQLI login auto xploiter ${N}|
+   ${N}|${B}\033[7m PSQLI-MAX bypass SQLI login auto xploiter ${N}|
 "
 }
 menu() {
 banner
-echo -e "\033[1m$N[$R+$N] \e[38;5;81m${O}PSQLI MENU\e[0m
+echo -e "\033[1m$N[$R+$N] \e[38;5;81m${O}PSQLI-MAX MENU\e[0m
 [${O}1${N}]. Bypass login bruteforce
 [${O}2${N}]. Bypass all login page list.txt
 [${O}3${N}]. Auto dorking + Auto xploit
@@ -1070,9 +1070,42 @@ banner3() {
          ████░▄█████████▄░████
         "
 }
+banner6() {
+  echo -e "\n${G}"
+  cat <<'EOF'
+                    .
+            .-+***#@%==%*:
+           +%@@--=::==-==-
+          .---.-%@#.:#-  =
+           +*  ==-=-.:+
+           --:.%#***#:
+           -@@ .====+:
+             +#:=@@#*:
+              .-...=+*=
+                   :#*=:.
+                      +@@*.
+                       ---==
+                        =@@@%.
+         .::--======:    #@%@%
+     -*%%%##**+++======+ -@@@@+ ++=:
+    :%%#*++=====++++**++ +@@@@# =**@%
+    .-===+++++++++=-.  :*@@@@@=.%%@@+
+   #@@@@@#**++++==++*#@@@@@@%= :+-:.
+   .-+*#%%%%@@@@@@@@@@%#**=:
+          ...:::::...
+EOF
+  echo -e "${N}"
+  echo -e "${G}   ─────────────────────────────────────────────${N}"
+  echo -e "${G}   P S Q L I - M A X   •   C O B R A   E D I T I O N${N}"
+  echo -e "${C}   S Q L I   T O O L S   P A C K${N}"
+  echo -e "${P}   Author: by iamsky • Recode: iamsky${N}"
+  echo -e "${G}   ─────────────────────────────────────────────${N}"
+  echo -e "${N}"
+}
+
 msg2() {
   echo -e "${O}        +──────────────────────────────────────────────+
-                     ${N}\033[2;36m\033[2m SQLI TOOLS EVOLUTION ${N}${O}${N}   
+                     ${N}\033[2;36m\033[2m PSQLI-MAX TOOLS EVOLUTION ${N}${O}${N}   
             \033[2;32mFast Automatic Sql injection, SQLi Dumper 
              URL Fuzzer, Dork Tools & cracking tools  
                        - sqli never die -             
@@ -1081,7 +1114,7 @@ msg2() {
 }
 msg1() {
 	echo -e "${O}        +──────────────────────────────────────────────+
-                      ${N}\033[1;31mSQLI TOOLS EVOLUTION ${N}${O}${N}   
+                      ${N}\033[1;31mPSQLI-MAX TOOLS EVOLUTION ${N}${O}${N}   
             \033[2;31mFast Automatic Sql injection, SQLi Dumper 
              URL Fuzzer, Dork Tools & cracking tools  
                        - sqli never die -             
@@ -3379,7 +3412,7 @@ mulai() {
 	 # seed
 	  srand()
     for (i=1;i<=1000;i++){
-    	 print int(1 + rand() * 5) 	 
+    	 print 6 	 
     	 } 
     }' | head -1)
     angkam=$(awk 'BEGIN {
@@ -3404,7 +3437,7 @@ menu() {
 	 # seed
 	  srand()
     for (i=1;i<=1000;i++){
-    	 print int(1 + rand() * 5) 	 
+    	 print 6 	 
     	 } 
     }' | head -1)
     angkam=$(awk 'BEGIN {
@@ -3417,7 +3450,7 @@ menu() {
     clear
 banner${angkab}
 msg${angkam}
-echo -e "${N}[${R}@${N}]. ${G}Wellcome injector${N}\n"
+echo -e "${N}[${R}@${N}]. ${G}Wellcome PSQLI-MAX${N}\n"
 if [[ "$debug" = "s" ]];then
   echo "developer mode string based"
   union="%27$union"
@@ -3425,7 +3458,8 @@ fi
 if [[ "$debug" = "y" ]];then
    echo -e "${N}[${R}@${N}]. DEBUG MODE: ${R}ON${N}"
 fi
-echo -e "\033[1m$N[$R+$N] \e[38;5;81m${O}PSQLI MENU\e[0m
+echo -e "\033[1m$N[$R+$N] \e[38;5;81m${O}PSQLI-MAX MENU\e[0m
+\033[1m$N[$R+$N] ${R}PSQLI-MAX FINAL MOD${N} ${O}NEW${N}
 [${O}1${N}]. singgle site injection
 [${O}2${N}]. Mass Xploit sql-injection
 [${O}3${N}]. aUTO DorKiNg + AutO Xploit
@@ -3438,8 +3472,7 @@ echo -e "\033[1m$N[$R+$N] \e[38;5;81m${O}PSQLI MENU\e[0m
 [${O}10${N}]. Hash tools
 [${O}11${N}]. Dork generator
 [${O}12${N}]. New Admin Finder
-[${O}13${N}]. Psqli Sqli/Xss/LFI/AdminFinder Scanner
-\033[1m$N[$R+$N] ${R}PSQLI FINAL MOD${N} ${O}NEW${N}
+[${O}13${N}]. PSQLI-MAX Sqli/Xss/LFI/AdminFinder Scanner
 [${O}14${N}]. sqli dork dumper${N}
 [${O}15${N}]. auto bypass sql login tools${N}
 [${O}16${N}]. dr.dork generator${N}
@@ -3937,7 +3970,7 @@ case $d in
    ;;
    13)  clear
       banner${angkab}
-      echo -e "          |\033[7;32m Psqli Sqli/Xss/LFI/AdminFinder Scanner ${N}|\n"
+      echo -e "          |\033[7;32m PSQLI-MAX Sqli/Xss/LFI/AdminFinder Scanner ${N}|\n"
       echo -e "[${G}1${N}]. biasa"
       echo -e "[${G}2${N}]. masal"
       echo -ne "[${R}?${N}] yg mana ?? "
@@ -3947,7 +3980,7 @@ case $d in
       hekel="y" 
       clear
       banner${angkab}
-      echo -e "          |\033[7;32m Psqli Sqli/Xss/LFI/AdminFinder Scanner ${N}|\n"
+      echo -e "          |\033[7;32m PSQLI-MAX Sqli/Xss/LFI/AdminFinder Scanner ${N}|\n"
       read -p "site: " site
       dork=".php%3Fid%3D+site%3a$site"
       pa="1"
@@ -3968,7 +4001,7 @@ case $d in
       hekel="y" 
       clear
       banner${angkab}
-      echo -e "          |\033[7;32m Psqli Sqli/Xss/LFI/AdminFinder Scanner masal ${N}|\n"
+      echo -e "          |\033[7;32m PSQLI-MAX Sqli/Xss/LFI/AdminFinder Scanner masal ${N}|\n"
       read -p "site list: " list
       rm -rf .result_dork .not .url .vuln .bad .wp .live
       trap break INT

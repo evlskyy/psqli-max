@@ -1,0 +1,21 @@
+# hasil scan / file sementara (jangan di-commit)
+output/
+login-site.txt
+vuln.txt
+injected.txt
+error.txt
+.result_dork
+.var
+.var2
+.tmp
+.angka
+.waf
+.site
+.site2
+.site3
+auto-gen.txt
+Dork~*
+
+# cookie / secret lokal
+*.cookie
+cookies.txt
