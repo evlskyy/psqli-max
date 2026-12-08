@@ -1286,6 +1286,7 @@ esql() {
   bla=$(diff -u .site .site2)
     if [[ "$bla" = "" ]]
     then
+       echo -e "${Y}[*] cek PSQLI_COOKIE='PHPSES...=low' + login DVWA + security level low${N}"
        echo -ne "not vuln\n${N}[${R}\033[7mCRITICAL${N}] ${R}\033[2mNOT FOUND gagal mencari error page ${N}\n${N}[${R}*${N}] \033[2mmau paksa inject ?? y/n "
        read paksa
        if [[ "$paksa" = "y" ]]
@@ -2583,6 +2584,7 @@ sqli() {
     bla=$(diff -u .site .site2)
     if [[ "$bla" = "" ]]
     then
+       echo -e "${Y}[*] cek PSQLI_COOKIE='PHPSES...=low' + login DVWA + security level low${N}"
        echo -ne "\anot vuln\n${N}[${R}\033[7mCRITICAL${N}] ${R}\033[2mNOT FOUND gagal mencari error page ${N}\n${N}[${R}*${N}] ${R}\033[2mmau paksa inject ?? y/n "
        read paksa
        if [[ "$paksa" = "y" ]]

@@ -138,6 +138,16 @@ Tool akan otomatis menyesuaikan URL dan menjalankan dump. Kalau tidak ada cookie
 
 **Catatan:** `dump-users.txt` berisi password hash target — simpan lokal dan jangan di-commit. Tool ini hanya untuk sistem milik sendiri / berizin tertulis.
 
+**Kalau hasil "not vuln / NOT FOUND":**
+- Pastikan DVWA sudah login (default `admin` / `password`) dan security level **low** (menu DVWA > DVWA Security).
+- `PSQLI_COOKIE` harus berisi `PHPSESSID` + `security=low`, bukan cuma `PHPSESSID`.
+- Cek cepat:
+  ```bash
+  curl -s -b "PHPSESSID=...; security=low" "http://localhost:8081/vulnerabilities/sqli/?id=1&Submit=Submit" | grep -E "First name|Submit"
+  ```
+  Kalau tidak muncul form SQLi, cookie/session/security masih salah.
+- Cookie `PHPSESSID` adalah session live — jangan dipublikasikan atau di-commit.
+
 ### Instalasi
 ```bash
 $ pkg install bash curl git
